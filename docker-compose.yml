@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: taskmanager
+
+  web:
+    build: .
+    depends_on:
+      - mongo
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/taskmanager
+      - JWT_SECRET=change_this_in_production
+    volumes:
+      - ./:/app
+      - /app/node_modules
+      - /app/public/uploads
+    command: npm run dev
+    # For production use "npm start" and remove volumes & dev command
+
+volumes:
+  mongo-data:
